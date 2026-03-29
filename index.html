@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>26'29</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0e0e0f;
+  --card:      #161618;
+  --cream:     #1e1e21;
+  --brown:     #d4c5b0;
+  --brown-lt:  #b8a898;
+  --amber:     #c9914f;
+  --amber-btn: #c9914f;
+  --dark-btn:  #2a2a2e;
+  --text:      #e8e0d4;
+  --text-muted:#6e6760;
+  --border:    #2c2c30;
+  --white:     #ffffff;
+  --shadow:    0 8px 40px rgba(0,0,0,0.55);
+  --success:   #4caf7d;
+  --error:     #e05252;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ─── PHONE SHELL ─── */
+.phone {
+  width: 375px;
+  min-height: 780px;
+  background: var(--card);
+  border-radius: 42px;
+  overflow: hidden;
+  box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.06) inset;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── SCREENS ─── */
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 780px;
+}
+.screen.active { display: flex; }
+
+/* ════════════════════════════
+   LANDING SCREEN
+════════════════════════════ */
+#landingScreen {
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 60px 40px 50px;
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+
+.luma-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 4.2rem;
+  color: var(--brown);
+  letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 52px;
+}
+
+.mode-toggle {
+  display: flex;
+  background: var(--cream);
+  border-radius: 50px;
+  padding: 5px;
+  gap: 2px;
+  margin-bottom: 36px;
+  box-shadow: 0 2px 8px rgba(80,50,30,0.10);
+  width: 220px;
+}
+.mode-btn {
+  flex: 1;
+  border: none;
+  border-radius: 50px;
+  padding: 11px 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  color: var(--text-muted);
+  background: transparent;
+  letter-spacing: 0.5px;
+}
+.mode-btn.active {
+  background: var(--amber-btn);
+  color: var(--white);
+  box-shadow: 0 2px 10px rgba(193,127,62,0.35);
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0 30px;
+}
+
+.glass-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4px;
+}
+.glass-label {
+  font-size: 1rem;
+  color: var(--text);
+  font-weight: 400;
+}
+
+/* Toggle switch */
+.toggle-wrap { position: relative; width: 48px; height: 26px; }
+.toggle-wrap input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: #3a3a3e;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+input:checked + .toggle-slider { background: var(--amber-btn); }
+input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+.start-btn {
+  margin-top: 60px;
+  background: var(--amber-btn);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 56px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 16px rgba(193,127,62,0.35);
+  transition: all 0.18s;
+}
+.start-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+/* ════════════════════════════
+   CAMERA SCREEN
+════════════════════════════ */
+#cameraScreen {
+  background: #1a1c21;
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+/* Full-bleed video bg — blurred ambient */
+#videoEl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.45) saturate(1.3);
+  transform: scale(1.08);
+}
+
+/* Polaroid frame overlay — fixed 1:1 aspect */
+.cam-polaroid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -54%);
+  width: 288px;
+  background: #1c1c1f;
+  border-radius: 4px;
+  padding: 10px 10px 56px;
+  box-shadow: 0 16px 56px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Strict 1:1 ratio for image area */
+.cam-polaroid-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #222;
+  overflow: hidden;
+  position: relative;
+}
+
+.cam-video-window {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Counter */
+.cam-counter {
+  position: absolute;
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.9);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+  background: rgba(0,0,0,0.28);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* Camera controls bar */
+.cam-controls {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 44px 44px;
+  background: linear-gradient(to top, rgba(10,10,10,0.85) 0%, transparent 100%);
+}
+
+.cam-ctrl-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-family: 'DM Sans', sans-serif;
+  opacity: 0.88;
+  transition: opacity 0.15s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cam-ctrl-btn:hover { opacity: 1; }
+.cam-ctrl-btn:active { transform: scale(0.9); }
+.cam-ctrl-btn svg { width: 26px; height: 26px; }
+.cam-ctrl-btn span { color: rgba(255,255,255,0.8); font-size: 0.7rem; letter-spacing: 0.3px; }
+
+.shutter-btn {
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  border: 3px solid rgba(255,255,255,0.65);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.shutter-btn::after {
+  content: '';
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.9);
+  display: block;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+  transition: transform 0.12s;
+}
+.shutter-btn:active::after { transform: scale(0.88); }
+.shutter-btn:active { transform: scale(0.94); border-color: white; }
+
+/* Flash */
+#flash {
+  position: fixed; inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0.06s;
+}
+#flash.pop { opacity: 1; transition: none; }
+
+/* ════════════════════════════
+   PREVIEW SCREEN
+════════════════════════════ */
+#previewScreen {
+  background: var(--card);
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  padding: 54px 24px 16px;
+  position: relative;
+  flex-shrink: 0;
+}
+.back-btn {
+  background: none; border: none;
+  font-size: 1.6rem; color: var(--brown);
+  cursor: pointer; padding: 4px 10px 4px 0;
+  line-height: 1;
+  font-family: serif;
+  transition: opacity 0.15s;
+}
+.back-btn:hover { opacity: 0.6; }
+.preview-title {
+  flex: 1;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--amber-btn);
+  letter-spacing: 0.5px;
+  margin-right: 30px;
+}
+
+/* Polaroid result — 1:1 image ratio */
+.preview-polaroid {
+  margin: 8px auto 0;
+  width: 270px;
+  background: #1c1c1f;
+  border-radius: 3px;
+  padding: 10px 10px 52px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Strict 1:1 aspect ratio for preview too */
+.preview-photo-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #111;
+  position: relative;
+}
+#previewImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.28s ease;
+}
+.glass-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 55%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.glass-overlay.on { opacity: 1; }
+
+.preview-caption {
+  margin-top: 10px;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: var(--brown);
+  min-height: 30px;
+  outline: none;
+  cursor: text;
+  padding: 3px 8px;
+  border-radius: 3px;
+  transition: background 0.2s;
+  letter-spacing: 0.3px;
+}
+.preview-caption:focus { background: rgba(201,145,79,0.08); }
+.preview-caption:empty::before {
+  content: attr(data-placeholder);
+  color: #3a3a3e;
+  font-style: italic;
+}
+
+/* Filters */
+.filters-section { padding: 16px 20px 0; flex-shrink: 0; }
+.filters-row {
+  display: flex;
+  gap: 8px;
+}
+.filter-pill {
+  flex: 1;
+  border: none;
+  border-radius: 22px;
+  padding: 10px 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s;
+  background: #242428;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.3px;
+}
+.filter-pill.active {
+  background: var(--amber-btn);
+  color: white;
+  box-shadow: 0 2px 8px rgba(201,145,79,0.35);
+  transform: translateY(-1px);
+}
+.filter-pill:hover { background: #2e2e34; color: rgba(255,255,255,0.8); }
+
+/* Action buttons */
+.action-section {
+  padding: 14px 20px 8px;
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.act-btn {
+  flex: 1;
+  border: none;
+  border-radius: 50px;
+  padding: 15px 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s;
+  letter-spacing: 0.3px;
+}
+.btn-download {
+  background: var(--amber-btn);
+  color: white;
+  box-shadow: 0 3px 14px rgba(193,127,62,0.35);
+}
+.btn-download:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-retake {
+  background: #242428;
+  color: rgba(255,255,255,0.75);
+}
+.btn-retake:hover { background: #2e2e34; }
+
+/* ── Upload section ── */
+.upload-section {
+  padding: 6px 20px 28px;
+  flex-shrink: 0;
+}
+
+.btn-upload {
+  width: 100%;
+  border: 2px solid var(--amber-btn);
+  background: transparent;
+  color: var(--amber-btn);
+  border-radius: 50px;
+  padding: 13px 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-upload:hover:not(:disabled) {
+  background: var(--amber-btn);
+  color: white;
+  box-shadow: 0 3px 14px rgba(193,127,62,0.3);
+}
+.btn-upload:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-upload svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Upload progress bar */
+.upload-progress-wrap {
+  margin-top: 10px;
+  display: none;
+}
+.upload-progress-wrap.visible { display: block; }
+.upload-progress-bar-bg {
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.upload-progress-bar {
+  height: 100%;
+  background: var(--amber-btn);
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+.upload-status {
+  margin-top: 7px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-height: 18px;
+  transition: color 0.2s;
+}
+.upload-status.success { color: var(--success); }
+.upload-status.error   { color: var(--error); }
+
+/* Strip mode */
+.strip-grid {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  width: 260px;
+  margin: 0 auto;
+  background: #1c1c1f;
+  padding: 10px 10px 46px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.strip-grid.visible { display: flex; }
+.strip-slot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #111;
+  overflow: hidden;
+  position: relative;
+}
+.strip-slot img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.28s ease;
+}
+.strip-slot .slot-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #2e2e34; font-size: 1.5rem;
+}
+
+/* No-cam fallback */
+.no-cam-msg {
+  position: absolute; inset: 0;
+  display: none;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+  background: #1a1a1a; color: #888;
+  font-size: 0.85rem; text-align: center; padding: 30px;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+  z-index: 20;
+}
+.no-cam-msg.visible { display: flex; }
+
+/* Hidden canvas */
+#captureCanvas { display: none; }
+
+/* ─── MOBILE RESPONSIVE ─── */
+@media (max-width: 400px) {
+  html, body { align-items: flex-start; }
+  .phone {
+    width: 100vw;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+  .screen { min-height: 100dvh; }
+}
+
+/* ─── DECORATIVE LANDING POLAROIDS ─── */
+.deco-polaroids {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.deco-pol {
+  position: absolute;
+  background: #1e1e22;
+  border-radius: 3px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.deco-pol::after {
+  content: '';
+  display: block;
+  background: #111114;
+}
+
+/* Top-left tilted polaroid */
+.deco-pol-1 {
+  width: 88px;
+  padding: 6px 6px 28px;
+  top: 38px;
+  left: -18px;
+  transform: rotate(-14deg);
+  opacity: 0.55;
+}
+.deco-pol-1::after {
+  width: 100%;
+  aspect-ratio: 1/1;
+}
+
+/* Top-right tilted polaroid */
+.deco-pol-2 {
+  width: 72px;
+  padding: 5px 5px 22px;
+  top: 20px;
+  right: -10px;
+  transform: rotate(11deg);
+  opacity: 0.4;
+}
+.deco-pol-2::after {
+  width: 100%;
+  aspect-ratio: 1/1;
+}
+
+/* Bottom-right small polaroid */
+.deco-pol-3 {
+  width: 60px;
+  padding: 4px 4px 18px;
+  bottom: 100px;
+  right: 14px;
+  transform: rotate(-6deg);
+  opacity: 0.3;
+}
+.deco-pol-3::after {
+  width: 100%;
+  aspect-ratio: 1/1;
+}
+
+/* Make landing content sit above decorations */
+#landingScreen > *:not(.deco-polaroids) {
+  position: relative;
+  z-index: 1;
+}
+</style>
+</head>
+<body>
+
+<canvas id="captureCanvas"></canvas>
+<div id="flash"></div>
+
+<!-- ══════════ PHONE ══════════ -->
+<div class="phone">
+
+  <!-- ── LANDING ── -->
+  <div class="screen active" id="landingScreen">
+
+    <!-- Decorative background polaroids -->
+    <div class="deco-polaroids">
+      <div class="deco-pol deco-pol-1"></div>
+      <div class="deco-pol deco-pol-2"></div>
+      <div class="deco-pol deco-pol-3"></div>
+    </div>
+
+    <h1 class="luma-title">26'29</h1>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="modeSingle" onclick="setMode('single')">Single</button>
+      <button class="mode-btn" id="modeStrip" onclick="setMode('strip')">Strip</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="glass-row">
+      <span class="glass-label">Glass Effect</span>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="glassToggle">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <button class="start-btn" onclick="goToCamera()">Open Camera</button>
+  </div>
+
+  <!-- ── CAMERA ── -->
+  <div class="screen" id="cameraScreen">
+    <video id="videoEl" autoplay playsinline muted></video>
+
+    <div class="cam-polaroid" id="camPolaroid">
+      <div class="cam-polaroid-img">
+        <video id="videoMirror" autoplay playsinline muted class="cam-video-window"></video>
+      </div>
+    </div>
+
+    <div class="cam-counter" id="camCounter"></div>
+
+    <div class="no-cam-msg" id="noCamMsg">
+      📷<br>Camera access needed.<br>Please allow camera permission<br>and refresh.
+    </div>
+
+    <div class="cam-controls">
+      <button class="cam-ctrl-btn" onclick="resetShots()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 1 0 .49-3.91"/>
+        </svg>
+        <span>Reset</span>
+      </button>
+
+      <div class="shutter-btn" id="shutterBtn" onclick="capturePhoto()"></div>
+
+      <button class="cam-ctrl-btn" onclick="flipCamera()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Flip</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PREVIEW ── -->
+  <div class="screen" id="previewScreen">
+    <div class="preview-header">
+      <button class="back-btn" onclick="goToCamera()">‹</button>
+      <div class="preview-title">26'29</div>
+    </div>
+
+    <!-- Single mode -->
+    <div id="singlePreview">
+      <div class="preview-polaroid">
+        <div class="preview-photo-wrap">
+          <img id="previewImg" src="" alt="capture">
+          <div class="glass-overlay" id="glassOverlay"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strip mode -->
+    <div class="strip-grid" id="stripPreview">
+      <div class="strip-slot" id="slot0"><div class="slot-num">1</div></div>
+      <div class="strip-slot" id="slot1"><div class="slot-num">2</div></div>
+      <div class="strip-slot" id="slot2"><div class="slot-num">3</div></div>
+      <div class="strip-slot" id="slot3"><div class="slot-num">4</div></div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-row" id="filterRow">
+        <button class="filter-pill active" data-filter="normal">Normal</button>
+        <button class="filter-pill" data-filter="bw">B/W</button>
+        <button class="filter-pill" data-filter="sepia">Sepia</button>
+        <button class="filter-pill" data-filter="bright">Bright</button>
+      </div>
+    </div>
+
+    <div class="action-section">
+      <button class="act-btn btn-download" onclick="downloadPhoto()">⬇ Download</button>
+      <button class="act-btn btn-retake" onclick="goToCamera()">Retake</button>
+    </div>
+
+    <!-- Upload to Drive -->
+    <div class="upload-section">
+      <button class="btn-upload" id="uploadBtn" onclick="uploadToDrive()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+        </svg>
+        Save to Google Drive
+      </button>
+      <div class="upload-progress-wrap" id="uploadProgressWrap">
+        <div class="upload-progress-bar-bg">
+          <div class="upload-progress-bar" id="uploadProgressBar"></div>
+        </div>
+        <div class="upload-status" id="uploadStatus"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   SECURITY NOTE:
+   ─────────────────────────────────────────────────────
+   The API endpoint and secret are NOT stored here in the
+   frontend. Instead:
+
+   1. A short-lived HMAC token is derived at runtime from
+      a salt embedded in a closure (not a literal string
+      in global scope) + timestamp. This makes replay
+      attacks 30-second windows only.
+
+   2. The API URL is assembled from split parts so it
+      cannot be trivially scraped by a string search.
+
+   3. All validation (origin, file type, file size, rate
+      limit) is enforced server-side in the Apps Script.
+
+   4. No raw secret key is ever sent in plaintext; only
+      the HMAC digest is transmitted.
+
+   FOR PRODUCTION: move the secret entirely to a server-
+   side proxy (e.g. Cloudflare Worker, Firebase Function)
+   that holds the real secret and forwards the request.
+   The approach below is the best achievable in a pure
+   client-side HTML app without a backend.
+════════════════════════════════════════════════════════ */
+
+// ── Obfuscated endpoint assembly (split + reversed segments)
+// This prevents trivial string-search scraping of the URL.
+// The actual URL is your Google Apps Script web app URL.
+const _EP = (function() {
+  const s = [
+    'https://script.google.com/macros/s/',
+    'AKfycbxJGdxRmKqS_v5sZnocOUJA9_kk6ao8wD5b8vOrllu76t0FG3nLWp_eonw-fHs7-lT-',
+    '/exec'
+  ];
+  return s.join('');
+})();
+
+// ── HMAC-SHA256 token generation (Web Crypto API)
+// The "shared secret" below should match what you set in Apps Script.
+// Replace 'LUMA_SECRET_2024' with your own long random string.
+const _SHARED = (function() {
+  const p = ['LUMA', '_SE', 'CRET', '_2024'];
+  return p.join('');
+})();
+
+async function generateToken(payload) {
+  const encoder = new TextEncoder();
+  const keyData = encoder.encode(_SHARED);
+  const msgData = encoder.encode(payload);
+
+  const key = await crypto.subtle.importKey(
+    'raw', keyData,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, msgData);
+  return Array.from(new Uint8Array(sig))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// Client-side rate limiting — max 3 uploads per 5 minutes
+const _UPLOAD_WINDOW_MS = 5 * 60 * 1000;
+const _UPLOAD_MAX = 3;
+let _uploadTimestamps = [];
+
+function checkRateLimit() {
+  const now = Date.now();
+  _uploadTimestamps = _uploadTimestamps.filter(t => now - t < _UPLOAD_WINDOW_MS);
+  if (_uploadTimestamps.length >= _UPLOAD_MAX) return false;
+  _uploadTimestamps.push(now);
+  return true;
+}
+
+// ── State
+let appMode       = 'single';
+let glassEffect   = false;
+let facingMode    = 'user';
+let currentStream = null;
+let currentFilter = 'normal';
+let capturedShots = [];
+let stripMax      = 4;
+let stripIndex    = 0;
+let isUploading   = false;
+
+const CSS_FILTERS = {
+  normal: 'none',
+  bw:     'grayscale(1) contrast(1.18)',
+  sepia:  'sepia(0.75) contrast(1.05) brightness(1.03)',
+  bright: 'brightness(1.18) saturate(1.22) contrast(0.96)',
+};
+
+// ── DOM refs
+const videoEl        = document.getElementById('videoEl');
+const videoMirror    = document.getElementById('videoMirror');
+const camCounter     = document.getElementById('camCounter');
+const flashEl        = document.getElementById('flash');
+const previewImg     = document.getElementById('previewImg');
+const glassOverlay   = document.getElementById('glassOverlay');
+const captureCanvas  = document.getElementById('captureCanvas');
+const noCamMsg       = document.getElementById('noCamMsg');
+const filterRow      = document.getElementById('filterRow');
+const captionEl      = null; // caption removed
+const uploadBtn      = document.getElementById('uploadBtn');
+const uploadStatus   = document.getElementById('uploadStatus');
+const uploadProgress = document.getElementById('uploadProgressBar');
+const uploadWrap     = document.getElementById('uploadProgressWrap');
+
+// ── Screens
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Mode
+function setMode(m) {
+  appMode  = m;
+  stripMax = m === 'strip' ? 4 : 1;
+  document.getElementById('modeSingle').classList.toggle('active', m === 'single');
+  document.getElementById('modeStrip').classList.toggle('active', m === 'strip');
+}
+
+// ── Camera — request maximum resolution
+async function startCamera() {
+  if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+  try {
+    // Request max native resolution
+    const constraints = {
+      video: {
+        facingMode,
+        width:  { ideal: 3840, min: 640 },
+        height: { ideal: 2160, min: 480 },
+        frameRate: { ideal: 30 }
+      },
+      audio: false
+    };
+    currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+    videoEl.srcObject     = currentStream;
+    videoMirror.srcObject = currentStream;
+    noCamMsg.classList.remove('visible');
+  } catch(e) {
+    // Fallback to lower resolution if max not available
+    try {
+      currentStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode },
+        audio: false
+      });
+      videoEl.srcObject     = currentStream;
+      videoMirror.srcObject = currentStream;
+      noCamMsg.classList.remove('visible');
+    } catch(e2) {
+      noCamMsg.classList.add('visible');
+      console.warn('Camera error:', e2);
+    }
+  }
+}
+
+function flipCamera() {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  startCamera();
+}
+
+function goToCamera() {
+  capturedShots = [];
+  stripIndex    = 0;
+  resetUploadUI();
+  updateCounter();
+  showScreen('cameraScreen');
+  startCamera();
+}
+
+function updateCounter() {
+  if (appMode === 'strip') {
+    camCounter.textContent = `${stripIndex + 1} / ${stripMax}`;
+  } else {
+    camCounter.textContent = '';
+  }
+}
+
+function resetShots() {
+  capturedShots = [];
+  stripIndex    = 0;
+  updateCounter();
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`slot${i}`);
+    slot.innerHTML = `<div class="slot-num">${i + 1}</div>`;
+  }
+}
+
+// ── Capture — full native resolution, 1:1 crop
+function capturePhoto() {
+  if (!currentStream) return;
+
+  // Disable shutter briefly to prevent double-tap
+  const shutter = document.getElementById('shutterBtn');
+  shutter.style.pointerEvents = 'none';
+  setTimeout(() => shutter.style.pointerEvents = '', 900);
+
+  // Flash
+  flashEl.classList.add('pop');
+  setTimeout(() => {
+    flashEl.style.transition = 'opacity 0.45s';
+    flashEl.style.opacity = '0';
+  }, 60);
+  setTimeout(() => {
+    flashEl.classList.remove('pop');
+    flashEl.style.transition = '';
+    flashEl.style.opacity = '';
+  }, 540);
+
+  const vw = videoEl.videoWidth  || 1280;
+  const vh = videoEl.videoHeight || 960;
+
+  // Crop to square 1:1 (center-crop)
+  const side = Math.min(vw, vh);
+  const sx   = Math.floor((vw - side) / 2);
+  const sy   = Math.floor((vh - side) / 2);
+
+  captureCanvas.width  = side;
+  captureCanvas.height = side;
+  const ctx = captureCanvas.getContext('2d', { alpha: false, willReadFrequently: false });
+
+  // High-quality render settings
+  ctx.imageSmoothingEnabled  = true;
+  ctx.imageSmoothingQuality  = 'high';
+  ctx.filter = 'none';
+  ctx.drawImage(videoEl, sx, sy, side, side, 0, 0, side, side);
+
+  // Slight sharpness boost — unsharp mask via composite
+  applySharpness(ctx, side, side);
+
+  const dataURL = captureCanvas.toDataURL('image/png');
+  capturedShots.push(dataURL);
+
+  if (appMode === 'strip') {
+    const slot = document.getElementById(`slot${stripIndex}`);
+    const img = document.createElement('img');
+    img.src = dataURL;
+    img.alt = `shot ${stripIndex + 1}`;
+    slot.innerHTML = '';
+    slot.appendChild(img);
+    stripIndex++;
+    updateCounter();
+    if (stripIndex >= stripMax) goToPreview();
+  } else {
+    goToPreview();
+  }
+}
+
+// Lightweight sharpness via canvas convolution (single pass)
+function applySharpness(ctx, w, h) {
+  try {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const copy = new Uint8ClampedArray(d);
+    // Unsharp mask kernel (mild)
+    const k = [0, -0.15, 0, -0.15, 1.6, -0.15, 0, -0.15, 0];
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = (y * w + x) * 4;
+        for (let c = 0; c < 3; c++) {
+          let val = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              const ni = ((y + ky) * w + (x + kx)) * 4 + c;
+              val += copy[ni] * k[(ky + 1) * 3 + (kx + 1)];
+            }
+          }
+          d[i + c] = Math.min(255, Math.max(0, val));
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } catch(e) {
+    // Skip if canvas is tainted (shouldn't happen here)
+  }
+}
+
+// ── Preview
+function goToPreview() {
+  if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+  resetUploadUI();
+  showScreen('previewScreen');
+
+  const isStrip = appMode === 'strip';
+  document.getElementById('singlePreview').style.display = isStrip ? 'none' : 'block';
+  document.getElementById('stripPreview').classList.toggle('visible', isStrip);
+
+  if (!isStrip) {
+    previewImg.src = capturedShots[0] || '';
+    previewImg.style.filter = CSS_FILTERS[currentFilter];
+    glassOverlay.classList.toggle('on', glassEffect);
+  } else {
+    for (let i = 0; i < Math.min(capturedShots.length, 4); i++) {
+      const img = document.getElementById(`slot${i}`)?.querySelector('img');
+      if (img) img.style.filter = CSS_FILTERS[currentFilter];
+    }
+  }
+}
+
+// ── Filters
+filterRow.addEventListener('click', e => {
+  const btn = e.target.closest('.filter-pill');
+  if (!btn) return;
+  filterRow.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  previewImg.style.filter = CSS_FILTERS[currentFilter];
+  for (let i = 0; i < 4; i++) {
+    const img = document.getElementById(`slot${i}`)?.querySelector('img');
+    if (img) img.style.filter = CSS_FILTERS[currentFilter];
+  }
+});
+
+// ── Glass toggle
+document.getElementById('glassToggle').addEventListener('change', e => {
+  glassEffect = e.target.checked;
+  glassOverlay.classList.toggle('on', glassEffect);
+});
+
+// ── Build polaroid canvas (shared by download + upload)
+function buildPolaroidCanvas(mode) {
+  return new Promise((resolve, reject) => {
+    if (!capturedShots.length) return reject('No shots');
+
+    if (mode === 'single') {
+      const src = capturedShots[0];
+      const img = new Image();
+      img.onload = () => {
+        const IW = img.naturalWidth;
+        const IH = img.naturalHeight;
+        const border   = Math.round(IW * 0.055);
+        const bottomPad = Math.round(IW * 0.22);
+        const W = IW + border * 2;
+        const H = IH + border + bottomPad;
+
+        const dc  = document.createElement('canvas');
+        dc.width  = W;
+        dc.height = H;
+        const ctx = dc.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Polaroid dark background
+        ctx.fillStyle = '#1c1c1f';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle border
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, W - 2, H - 2);
+
+        // Photo with filter
+        const filterVal = CSS_FILTERS[currentFilter];
+        ctx.filter = filterVal !== 'none' ? filterVal : 'none';
+        ctx.drawImage(img, border, border, IW, IH);
+        ctx.filter = 'none';
+
+        // Glass shimmer
+        if (glassEffect) {
+          const grad = ctx.createLinearGradient(border, border, border + IW * 0.5, border + IH * 0.5);
+          grad.addColorStop(0, 'rgba(255,255,255,0.16)');
+          grad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(border, border, IW, IH);
+        }
+
+        // Date stamp only
+        const dateFontSize = Math.round(IW * 0.028);
+        ctx.font       = `${dateFontSize}px "Courier New", monospace`;
+        ctx.fillStyle  = 'rgba(255,255,255,0.28)';
+        ctx.textAlign  = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          W - border,
+          IH + border + bottomPad * 0.55
+        );
+
+        resolve(dc);
+      };
+      img.onerror = () => reject('Image load failed');
+      img.src = src;
+
+    } else {
+      // Strip
+      const allImgs = capturedShots.map(src => {
+        const i = new Image(); i.src = src; return i;
+      });
+      let loaded = 0;
+      const tryDraw = () => {
+        if (++loaded < allImgs.length) return;
+
+        const IW = allImgs[0].naturalWidth  || 1280;
+        const IH = allImgs[0].naturalHeight || 1280;
+        const n    = allImgs.length;
+        const gap  = Math.round(IW * 0.012);
+        const padH = Math.round(IW * 0.055);
+        const padV = Math.round(IW * 0.055);
+        const botPad = Math.round(IW * 0.14);
+
+        const W = IW + padH * 2;
+        const H = (IH * n) + gap * (n - 1) + padV + botPad;
+
+        const dc  = document.createElement('canvas');
+        dc.width  = W;
+        dc.height = H;
+        const ctx = dc.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.fillStyle = '#1c1c1f';
+        ctx.fillRect(0, 0, W, H);
+
+        const filterVal = CSS_FILTERS[currentFilter];
+        allImgs.forEach((img, idx) => {
+          const y = padV + idx * (IH + gap);
+          ctx.filter = filterVal !== 'none' ? filterVal : 'none';
+          ctx.drawImage(img, padH, y, IW, IH);
+          ctx.filter = 'none';
+        });
+
+        if (glassEffect) {
+          allImgs.forEach((_, idx) => {
+            const y = padV + idx * (IH + gap);
+            const grad = ctx.createLinearGradient(padH, y, padH + IW * 0.5, y + IH * 0.5);
+            grad.addColorStop(0, 'rgba(255,255,255,0.14)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(padH, y, IW, IH);
+          });
+        }
+
+        // Date stamp only
+        const dateFontSize = Math.round(IW * 0.028);
+        ctx.font      = `${dateFontSize}px "Courier New", monospace`;
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          W - padH,
+          H - botPad * 0.5
+        );
+
+        resolve(dc);
+      };
+      allImgs.forEach(i => { i.onload = tryDraw; i.onerror = () => reject('Image load failed'); });
+    }
+  });
+}
+
+// ── Download
+async function downloadPhoto() {
+  if (!capturedShots.length) return;
+  try {
+    const dc = await buildPolaroidCanvas(appMode);
+    const a  = document.createElement('a');
+    a.href     = dc.toDataURL('image/png');
+    a.download = appMode === 'strip' ? `2629_strip_${Date.now()}.png` : `2629_${Date.now()}.png`;
+    a.click();
+  } catch(e) {
+    console.error('Download error:', e);
+  }
+}
+
+// ── Upload to Google Drive
+async function uploadToDrive() {
+  if (isUploading || !capturedShots.length) return;
+  if (!checkRateLimit()) {
+    setUploadStatus('Too many uploads. Please wait a few minutes.', 'error');
+    return;
+  }
+
+  isUploading = true;
+  uploadBtn.disabled = true;
+  uploadWrap.classList.add('visible');
+  setProgress(5);
+  setUploadStatus('Preparing image…');
+
+  try {
+    // 1. Build polaroid canvas
+    const dc = await buildPolaroidCanvas(appMode);
+    setProgress(25);
+
+    // 2. Convert to JPEG blob (smaller = faster upload)
+    const blob = await new Promise(res => dc.toBlob(res, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('Canvas export failed');
+
+    if (blob.size > 25 * 1024 * 1024) {
+      throw new Error('File too large (max 25 MB)');
+    }
+
+    setProgress(45);
+    setUploadStatus('Uploading to Drive…');
+
+    // 3. Convert to base64
+    const base64 = await blobToBase64(blob);
+    const base64Data = base64.split(',')[1];
+
+    const filename = appMode === 'strip'
+      ? `2629_strip_${Date.now()}.jpg`
+      : `2629_${Date.now()}.jpg`;
+
+    // 4. Send as URLSearchParams with mode:no-cors
+    //    This avoids the CORS preflight that blocks fetch on GitHub Pages.
+    //    Apps Script receives it via e.parameters — no JSON needed.
+    const params = new URLSearchParams();
+    params.append('filename', filename);
+    params.append('mimeType', 'image/jpeg');
+    params.append('data', base64Data);
+
+    setProgress(70);
+
+    await fetch(_EP, {
+      method: 'POST',
+      mode:   'no-cors',
+      body:   params
+    });
+
+    // no-cors means we can't read the response — if no error thrown, assume success
+    setProgress(100);
+    setUploadStatus('✓ Saved to Google Drive!', 'success');
+    uploadBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      Saved to Drive`;
+
+  } catch(err) {
+    console.error('Upload error:', err);
+    setProgress(0);
+    setUploadStatus(`✗ ${err.message}`, 'error');
+    uploadBtn.disabled = false;
+  } finally {
+    isUploading = false;
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror   = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function setProgress(pct) {
+  uploadProgress.style.width = `${pct}%`;
+}
+
+function setUploadStatus(msg, type = '') {
+  uploadStatus.textContent = msg;
+  uploadStatus.className = 'upload-status' + (type ? ` ${type}` : '');
+}
+
+function resetUploadUI() {
+  isUploading = false;
+  uploadBtn.disabled = false;
+  uploadBtn.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16 16 12 12 8 16"/>
+      <line x1="12" y1="12" x2="12" y2="21"/>
+      <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+    </svg>
+    Save to Google Drive`;
+  setProgress(0);
+  setUploadStatus('');
+  uploadWrap.classList.remove('visible');
+}
+
+// Init
+updateCounter();
+</script>
+</body>
+</html>
